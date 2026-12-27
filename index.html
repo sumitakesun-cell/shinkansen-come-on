@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>新幹線COME ON！</title>
+<meta name="claude:search" content="新幹線が4編成ならんで走る、スロットカー風の3Dレースゲーム。アクセルひとつで操作し、CPU3編成と競う。ループ、大カーブ、立体交差、ひねりのある長いコースが4つ。カメラは水平を保ち、酔いにくさの設定がある。shinkansen bullet train slot car racing game.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+1p:wght@500;800;900&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="view" aria-label="レースの画面"></canvas>
+<div id="shade" aria-hidden="true"></div>
+<div id="danger" aria-hidden="true"></div>
+
+<main id="menu">
+  <header><h1><img src="logo.svg" alt="新幹線COME ON！" width="1040" height="600"></h1>
+    <button id="openSet" class="round" aria-label="設定"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2.4"/><circle cx="8" cy="17" r="2.4"/></svg></button></header>
+  <section id="trainPick" aria-label="車両をえらぶ"><div>
+    <button id="trPrev" class="round" aria-label="前の車両"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <p><b id="trName"></b><span id="trDesc"></span></p>
+    <button id="trNext" class="round" aria-label="次の車両"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
+    <div id="swatches" role="radiogroup" aria-label="車両の色"></div>
+  </section>
+  <section id="board">
+    <div id="stations" role="radiogroup" aria-label="コースをえらぶ"></div>
+    <div id="course"><svg id="cMap" viewBox="0 0 120 84" aria-hidden="true"></svg>
+      <div><h2 id="cName"></h2><p id="cNote"></p><p id="cInfo"></p></div></div>
+    <div id="go"><div id="levels" role="radiogroup" aria-label="CPUの強さ"></div><button id="start">出発進行</button></div>
+  </section>
+</main>
+
+<div id="hud" hidden>
+  <div id="rank"><b id="rk">1</b><span>位 / 4</span></div>
+  <div id="laps"><span id="lapNo"></span><b id="time">0:00.0</b></div>
+  <div id="revT" aria-hidden="true">ブォン！</div>
+  <canvas id="mini" width="220" height="220" aria-hidden="true"></canvas>
+  <div id="topBtns"><button id="camBtn" class="round" aria-label="カメラを変える"><svg viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.6"/></svg></button>
+    <button id="pauseBtn" class="round" aria-label="ひと休み"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button></div>
+  <div id="warn" role="status"></div>
+  <div id="big" aria-live="polite"></div>
+  <div id="toast" role="status"></div>
+  <div id="dash">
+    <svg viewBox="0 0 200 178" aria-hidden="true"><circle id="face" cx="100" cy="100" r="96"/><path id="zone"/><g id="ticks"></g><path id="heatBack"/><path id="heat"/><g id="needle"><path d="M100 95L24 99.2v1.6L100 105z" transform="rotate(-30 100 100)"/><circle cx="100" cy="100" r="9"/></g></svg>
+    <b id="kmh">0</b><span id="limit">km/h</span>
+  </div>
+  <div id="pedal" aria-hidden="true"><b id="pedalT">アクセル</b><span id="pedalS">画面のどこでも押せる</span></div>
+</div>
+
+<dialog id="pause" aria-labelledby="pauseH"><h2 id="pauseH">ひと休み</h2><button id="resume" class="main">つづける</button><button id="retry">はじめから走る</button><button id="toSet">設定</button><button id="quit">タイトルに戻る</button></dialog>
+
+<dialog id="result" aria-labelledby="rTitle"><h2 id="rTitle"></h2><p id="rSub"></p><ol id="rList"></ol><button id="again" class="main">もう一度走る</button><button id="nextC">次のコースへ</button><button id="home">タイトルに戻る</button></dialog>
+
+<dialog id="settings" aria-labelledby="settingsH"><h2 id="settingsH">設定</h2>
+  <div class="row"><span>カメラ</span><div id="setCam" class="seg"></div></div>
+  <div class="row"><span>酔いにくさ<small>「しっかり」は高い所から、よりゆっくり向きを変える</small></span><div id="setCalm" class="seg"></div></div>
+  <div class="row"><span>アクセル<small>「いつも全開」は、押している間だけゆるむ</small></span><div id="setThr" class="seg"></div></div>
+  <label class="row"><span>効果音</span><input id="volS" type="range" min="0" max="100"></label>
+  <label class="row"><span>音楽</span><input id="volM" type="range" min="0" max="100"></label>
+  <details><summary>診断ログ</summary><textarea id="log" readonly rows="6" aria-label="診断ログ"></textarea><button id="copyLog">ログをコピー</button></details>
+  <button id="closeSet" class="main">とじる</button></dialog>
+
+<div id="err" hidden></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="sim.js"></script>
+<script src="toon.js"></script>
+<script src="trains.js"></script>
+<script src="fx.js"></script>
+<script src="audio.js"></script>
+<script src="world.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
